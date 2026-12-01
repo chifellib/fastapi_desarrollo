@@ -1,0 +1,662 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ToDoAPP | Gestor de tareas</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f5fa;
+            color: #263248;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: auto;
+        }
+
+        header {
+            background: linear-gradient(135deg, #263b80, #526de0);
+            color: white;
+            padding: 35px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px #263b8025;
+        }
+
+        header h1 {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #e0e6ff;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #00000008;
+        }
+
+        .stat-card h3 {
+            color: #777f91;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card strong {
+            font-size: 27px;
+            color: #344c9b;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px #00000008;
+        }
+
+        .panel h2 {
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dce1eb;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus, textarea:focus {
+            border-color: #526de0;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 85px;
+            grid-column: 1 / -1;
+        }
+
+        button {
+            border: none;
+            padding: 11px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.85;
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: #405bd0;
+            color: white;
+            margin-top: 15px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 16px 12px;
+            text-align: left;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        th {
+            background: #f7f8fc;
+            color: #657087;
+            font-size: 13px;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        .status {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .completed {
+            background: #d9f7e8;
+            color: #16834c;
+        }
+
+        .pending {
+            background: #fff0cf;
+            color: #a36b00;
+        }
+
+        .btn-edit {
+            background: #e7edff;
+            color: #3653bc;
+            margin-right: 5px;
+        }
+
+        .btn-delete {
+            background: #ffe3e3;
+            color: #c63d3d;
+        }
+
+        .btn-check {
+            background: #e0f5e9;
+            color: #16834c;
+            margin-right: 5px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #8991a1;
+        }
+
+        .message {
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        footer {
+            text-align: center;
+            color: #929aaa;
+            padding: 20px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 650px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            textarea {
+                grid-column: auto;
+            }
+
+            header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- ENCABEZADO -->
+        <header>
+            <h1>📋 ToDoAPP</h1>
+            <p>Organiza tus actividades y administra tus tareas fácilmente.</p>
+        </header>
+
+        <!-- ESTADÍSTICAS -->
+        <section class="stats">
+
+            <div class="stat-card">
+                <h2>Total de tareas</h2>
+                <strong id="total">0</strong>
+            </div>
+
+            <div class="stat-card">
+                <h3>Pendientes</h3>
+                <strong id="pending">0</strong>
+            </div>
+
+            <div class="stat-card">
+                <h3>Completadas</h3>
+                <strong id="done">0</strong>
+            </div>
+
+        </section>
+
+        <!-- FORMULARIO -->
+        <section class="panel">
+
+            <h2>➕ Agregar nueva tarea</h2>
+
+            <form id="taskForm">
+
+                <div class="form-grid">
+
+                    <input
+                        type="text"
+                        id="title"
+                        placeholder="Nombre de la tarea"
+                        required
+                    >
+
+                    <textarea
+                        id="description"
+                        placeholder="Descripción de la tarea"
+                    ></textarea>
+
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    Guardar tarea
+                </button>
+
+                <p id="message" class="message"></p>
+
+            </form>
+
+        </section>
+
+        <!-- TABLA DE TAREAS -->
+        <section class="panel">
+
+            <h2>📝 Mis tareas</h2>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Tarea</th>
+                            <th>Descripción</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="taskTable">
+
+                        <tr>
+                            <td colspan="5" class="empty">
+                                Cargando tareas...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer>
+            ToDoAPP | Desarrollado con HTML, CSS, JavaScript y FastAPI
+        </footer>
+
+    </div>
+
+    <script>
+
+        // 1. DIRECCIÓN DE LA API
+        const API_URL = "/tasks";
+
+
+        // 2. CONSULTAR LAS TAREAS
+        async function loadTasks() {
+
+            try {
+
+                const response = await fetch(API_URL);
+
+                if (!response.ok) {
+                    throw new Error("No se pudieron consultar las tareas");
+                }
+
+                const tasks = await response.json();
+
+                renderTasks(tasks);
+
+            } catch (error) {
+
+                document.getElementById("taskTable").innerHTML = `
+                    <tr>
+                        <td colspan="5" class="empty">
+                            Error al conectar con la API.
+                        </td>
+                    </tr>
+                `;
+
+                console.error(error);
+
+            }
+        }
+
+
+        // 3. MOSTRAR LAS TAREAS EN LA TABLA
+        function renderTasks(tasks) {
+
+            const table = document.getElementById("taskTable");
+
+            table.innerHTML = "";
+
+            if (tasks.length === 0) {
+
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="empty">
+                            No hay tareas registradas.
+                        </td>
+                    </tr>
+                `;
+
+            }
+
+            tasks.forEach(task => {
+
+                const row = document.createElement("tr");
+
+                const status = task.completed
+                    ? '<span class="status completed">Completada</span>'
+                    : '<span class="status pending">Pendiente</span>';
+
+                row.innerHTML = `
+                    <td>${task.id}</td>
+                    <td></td>
+                    <td></td>
+                    <td>${status}</td>
+                    <td>
+                        <button class="btn-check" data-action="toggle">
+                            ${task.completed ? "Reabrir" : "Completar"}
+                        </button>
+
+                        <button class="btn-edit" data-action="edit">
+                            Editar
+                        </button>
+
+                        <button class="btn-delete" data-action="delete">
+                            Eliminar
+                        </button>
+                    </td>
+                `;
+
+                row.cells[1].textContent = task.title;
+                row.cells[2].textContent =
+                    task.description || "Sin descripción";
+
+                row.querySelectorAll("button").forEach(button => {
+
+                    button.addEventListener("click", () => {
+
+                        const action = button.dataset.action;
+
+                        if (action === "toggle") {
+                            toggleTask(task);
+                        }
+
+                        if (action === "edit") {
+                            editTask(task);
+                        }
+
+                        if (action === "delete") {
+                            deleteTask(task.id);
+                        }
+
+                    });
+
+                });
+
+                table.appendChild(row);
+
+            });
+
+
+            // ACTUALIZAR ESTADÍSTICAS
+            document.getElementById("total").textContent = tasks.length;
+
+            document.getElementById("pending").textContent =
+                tasks.filter(task => !task.completed).length;
+
+            document.getElementById("done").textContent =
+                tasks.filter(task => task.completed).length;
+
+        }
+
+
+        // 4. CREAR UNA NUEVA TAREA
+        document.getElementById("taskForm").addEventListener(
+            "submit",
+            async function(event) {
+
+                event.preventDefault();
+
+                const title = document.getElementById("title").value.trim();
+
+                const description =
+                    document.getElementById("description").value.trim();
+
+                if (!title) return;
+
+                try {
+
+                    const response = await fetch(API_URL, {
+
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            title: title,
+                            description: description,
+                            completed: false
+                        })
+
+                    });
+
+                    if (!response.ok) {
+                        throw new Error("No se pudo crear la tarea");
+                    }
+
+                    document.getElementById("taskForm").reset();
+
+                    showMessage("¡Tarea creada correctamente!", true);
+
+                    loadTasks();
+
+                } catch (error) {
+
+                    showMessage(error.message, false);
+
+                }
+
+            }
+        );
+
+
+        // 5. EDITAR UNA TAREA
+        async function editTask(task) {
+
+            const newTitle = prompt(
+                "Nuevo nombre:",
+                task.title
+            );
+
+            if (newTitle === null) return;
+
+            if (!newTitle.trim()) {
+                alert("El nombre no puede estar vacío.");
+                return;
+            }
+
+            const newDescription = prompt(
+                "Nueva descripción:",
+                task.description || ""
+            );
+
+            if (newDescription === null) return;
+
+            try {
+
+                const response = await fetch(
+                    `${API_URL}/${task.id}`,
+                    {
+
+                        method: "PUT",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            title: newTitle.trim(),
+                            description: newDescription.trim(),
+                            completed: task.completed
+                        })
+
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error("No se pudo actualizar la tarea");
+                }
+
+                loadTasks();
+
+            } catch (error) {
+
+                alert(error.message);
+
+            }
+
+        }
+
+
+        // 6. CAMBIAR EL ESTADO DE UNA TAREA
+        async function toggleTask(task) {
+
+            try {
+
+                const response = await fetch(
+                    `${API_URL}/${task.id}`,
+                    {
+
+                        method: "PUT",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            title: task.title,
+                            description: task.description || "",
+                            completed: !task.completed
+                        })
+
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error("No se pudo cambiar el estado");
+                }
+
+                loadTasks();
+
+            } catch (error) {
+
+                alert(error.message);
+
+            }
+
+        }
+
+
+        // 7. ELIMINAR UNA TAREA
+        async function deleteTask(id) {
+
+            const confirmDelete = confirm(
+                "¿Estás seguro de eliminar esta tarea?"
+            );
+
+            if (!confirmDelete) return;
+
+            try {
+
+                const response = await fetch(
+                    `${API_URL}/${id}`,
+                    {
+                        method: "DELETE"
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error("No se pudo eliminar la tarea");
+                }
+
+                loadTasks();
+
+            } catch (error) {
+
+                alert(error.message);
+
+            }
+
+        }
+
+
+        // 8. MOSTRAR MENSAJES
+        function showMessage(message, success) {
+
+            const element = document.getElementById("message");
+
+            element.textContent = message;
+
+            element.style.color = success
+                ? "#16834c"
+                : "#c63d3d";
+
+        }
+
+
+        // 9. CARGAR LAS TAREAS AL ABRIR LA PÁGINA
+        loadTasks();
+
+    </script>
+
+</body>
+</html>
